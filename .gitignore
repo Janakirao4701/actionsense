@@ -1,0 +1,76 @@
+# ============================================================
+# ActionSense .gitignore
+# ============================================================
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+eggs/
+*.egg
+.Python
+
+# Virtual Environment
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Environment
+.env
+.env.local
+.env.production
+
+# Data & Models (large files)
+data/datasets/
+data/models/
+data/checkpoints/
+data/uploads/
+*.pth
+*.pt
+*.onnx
+*.trt
+*.h5
+
+# Logs
+logs/
+*.log
+mlruns/
+mlartifacts/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Testing
+.coverage
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Docker
+*.pid
+
+# DVC
+/data/*.dvc
+.dvc/tmp/
+.dvc/cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Miscellaneous
+*.crdownload
+mlflow.db

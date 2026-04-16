@@ -1,0 +1,81 @@
+# ═══════════════════════════════════════════════════════════
+# ActionSense — Docker Compose (Local Development)
+# ═══════════════════════════════════════════════════════════
+
+version: "3.9"
+
+services:
+  # ─── ActionSense API Server ───────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: actionsense-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./dashboard:/app/dashboard
+    environment:
+      - APP_ENV=development
+      - DEBUG=true
+      - DATABASE_URL=postgresql://actionsense:actionsense_pass@postgres:5432/actionsense
+      - REDIS_URL=redis://redis:6379/0
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+    depends_on:
+      - postgres
+      - redis
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  # ─── PostgreSQL Database ──────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: actionsense-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=actionsense
+      - POSTGRES_USER=actionsense
+      - POSTGRES_PASSWORD=actionsense_pass
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  # ─── Redis (Task Queue) ──────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: actionsense-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+  # ─── MLflow Tracking Server ──────────────────────────────
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.11.0
+    container_name: actionsense-mlflow
+    ports:
+      - "5000:5000"
+    command: >
+      mlflow server
+      --host 0.0.0.0
+      --port 5000
+      --backend-store-uri sqlite:///mlflow/mlflow.db
+      --default-artifact-root /mlflow/artifacts
+    volumes:
+      - mlflow_data:/mlflow
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+  mlflow_data:
